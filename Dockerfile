@@ -1,5 +1,7 @@
 # ---------- Build stage ----------
-FROM node:22-alpine AS build
+FROM node:26-alpine3.25 AS build
+# Update Alpine OS packages
+RUN apk update && apk upgrade --no-cache
 
 WORKDIR /app
 
@@ -19,27 +21,13 @@ RUN npm run build \
 
 
 # ---------- Production runtime ----------
-FROM nginx:1.30.5-alpine AS runtime
+FROM nginx:alpine3.24
 
-# Prepare writable runtime directories for the non-root user.
-# The official Nginx Alpine image provides the nginx user.
-RUN mkdir -p \
-      /tmp/client_temp \
-      /tmp/proxy_temp \
-      /tmp/fastcgi_temp \
-      /tmp/uwsgi_temp \
-      /tmp/scgi_temp \
-    && chown -R nginx:nginx /tmp
+# Update Alpine OS packages
+RUN apk update && apk upgrade --no-cache
 
-# Apply available Alpine security updates
-RUN apk upgrade --no-cache
-
-# Use a dedicated Nginx configuration with an unprivileged port
 COPY nginx.conf /etc/nginx/nginx.conf
-
-# Copy only the production build, not Node.js or source files
-COPY --from=build --chown=nginx:nginx \
-    /app/dist /usr/share/nginx/html
+COPY --from=build /app/dist /usr/share/nginx/html
 
 USER nginx
 

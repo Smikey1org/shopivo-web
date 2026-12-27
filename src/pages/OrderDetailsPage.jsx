@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getOrderById } from "../api/order.api";
+import "./OrderDetailsPage.css";
 
 export default function OrderDetailsPage() {
   const { id } = useParams();
@@ -15,7 +16,6 @@ export default function OrderDetailsPage() {
   useEffect(() => {
     let active = true;
 
-    // The order is already available from the previous page.
     if (routeOrder) {
       return () => {
         active = false;
@@ -51,90 +51,192 @@ export default function OrderDetailsPage() {
 
   const order = routeOrder ?? fetchedOrder;
 
+  const formatPrice = (value) => `$${Number(value ?? 0).toFixed(2)}`;
+
+  const formatDate = (date) => {
+    if (!date) return "Date unavailable";
+
+    return new Date(date).toLocaleDateString("en-AU", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
+
+  const normalizeStatus = (value) =>
+    String(value ?? "pending")
+      .toLowerCase()
+      .replaceAll("_", " ")
+      .replaceAll("-", " ");
+
   if (loading) {
     return (
-      <section className="order-details">
-        <p>Loading order details...</p>
+      <section className="order-details-page">
+        <div className="order-loading">
+          <div className="order-spinner"></div>
+          <p>Loading your order details...</p>
+        </div>
       </section>
     );
   }
 
   if (error || !order) {
     return (
-      <section className="order-details">
-        <p className="order-error">{error || "Order not found."}</p>
-        <Link to="/orders" className="back-link">
-          ← Back to Orders
-        </Link>
+      <section className="order-details-page">
+        <div className="order-error-box">
+          <div className="error-icon">!</div>
+          <h2>Unable to find order</h2>
+          <p>{error || "Order not found."}</p>
+          <Link to="/myorders" className="order-primary-btn">
+            ← Back to Orders
+          </Link>
+        </div>
       </section>
     );
   }
 
   const items = order.items ?? order.orderItems ?? [];
 
-  const formatPrice = (value) => `$${Number(value ?? 0).toFixed(2)}`;
+  const subtotal = Number(
+    order.subtotal ??
+      items.reduce((sum, item) => {
+        const product = item.product ?? item;
+        const price = Number(
+          item.unit_price ?? item.unitPrice ?? product.price ?? 0,
+        );
+        const quantity = Number(item.quantity ?? 1);
 
-  const status = (order.status ?? "pending").toLowerCase();
+        return sum + price * quantity;
+      }, 0),
+  );
+
+  const shipping = Number(order.shippingCost ?? order.shipping_cost ?? 0);
+
+  const tax = Number(order.tax ?? 0);
+
+  const total = Number(order.total ?? order.totalPrice ?? order.amount ?? 0);
+
+  const status = normalizeStatus(order.status);
+
+  const paymentStatus = normalizeStatus(
+    order.paymentStatus ?? order.payment_status ?? "unknown",
+  );
 
   return (
-    <section className="order-details">
-      <Link to="/orders" className="back-link">
-        ← Back to Orders
+    <section className="order-details-page">
+      {/* Back Navigation */}
+      <Link to="/myorders" className="order-back-link">
+        <span>←</span> Back to My Orders
       </Link>
 
-      <div className="order-header">
+      {/* Order Header */}
+      <div className="order-details-hero">
         <div>
-          <p className="eyebrow">ORDER DETAILS</p>
-          <h1>Order #{order.id ?? order._id ?? id}</h1>
-          <p className="order-date">
-            Placed on{" "}
-            {order.createdAt
-              ? new Date(order.createdAt).toLocaleDateString()
-              : "Date unavailable"}
-          </p>
+          <span className="order-details-eyebrow">YOUR SHOPIVO PURCHASE</span>
+
+          <h1>Order Details</h1>
+
+          <p>Here's everything you need to know about your purchase.</p>
         </div>
 
-        <span className={`status-badge status-${status}`}>
-          {status.replaceAll("_", " ")}
+        <span
+          className={`order-details-status status-${status.replace(/\s+/g, "-")}`}
+        >
+          <span className="status-dot"></span>
+          {status}
         </span>
       </div>
 
-      <div className="order-layout">
-        <div className="order-main">
-          <article className="details-card">
-            <h2>Items Ordered</h2>
+      {/* Order Information */}
+      <div className="order-meta-card">
+        <div className="order-meta-item">
+          <div className="meta-icon">📦</div>
+          <div>
+            <span>ORDER NUMBER</span>
+            <strong>#{order.id ?? order._id ?? id}</strong>
+          </div>
+        </div>
+
+        <div className="order-meta-item">
+          <div className="meta-icon">📅</div>
+          <div>
+            <span>ORDER DATE</span>
+            <strong>{formatDate(order.createdAt ?? order.created_at)}</strong>
+          </div>
+        </div>
+
+        <div className="order-meta-item">
+          <div className="meta-icon">💳</div>
+          <div>
+            <span>PAYMENT METHOD</span>
+            <strong>
+              {order.payment_method ?? order.paymentMethod ?? "Not specified"}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Layout */}
+      <div className="order-details-grid">
+        <div className="order-details-main">
+          {/* Products */}
+          <article className="order-detail-card">
+            <div className="detail-card-heading">
+              <div>
+                <h2>Items Ordered</h2>
+                <p>
+                  {items.length} product{items.length !== 1 ? "s" : ""} in this
+                  order
+                </p>
+              </div>
+
+              <span className="detail-heading-icon">🛍️</span>
+            </div>
 
             {items.length === 0 ? (
-              <p className="muted">No item details available.</p>
+              <p className="order-muted">No item details available.</p>
             ) : (
-              <div className="items-list">
+              <div className="ordered-products">
                 {items.map((item, index) => {
                   const product = item.product ?? item;
+
                   const quantity = Number(item.quantity ?? 1);
-                  const price = Number(item.unit_price ?? product.price ?? 0);
+
+                  const price = Number(
+                    item.unit_price ?? item.unitPrice ?? product.price ?? 0,
+                  );
+
+                  const image =
+                    product.imageUrl ?? product.image ?? product.productImage;
 
                   return (
                     <div
-                      className="order-item"
+                      className="ordered-product"
                       key={item.id ?? item._id ?? index}
                     >
-                      {product.image ? (
+                      {image ? (
                         <img
-                          className="item-image"
-                          src={product.image}
-                          alt={product.product_name ?? "Product"}
+                          className="ordered-product-image"
+                          src={image}
+                          alt={
+                            product.product_name ?? product.name ?? "Product"
+                          }
                         />
                       ) : (
-                        <div className="item-placeholder">📦</div>
+                        <div className="ordered-product-placeholder">📦</div>
                       )}
 
-                      <div className="item-info">
-                        <h3>{product.product_name ?? "Product"}</h3>
-                        <p>Qty: {quantity}</p>
-                        <p>{formatPrice(price)} each</p>
+                      <div className="ordered-product-info">
+                        <h3>
+                          {product.product_name ?? product.name ?? "Product"}
+                        </h3>
+
+                        <p>Quantity: {quantity}</p>
+
+                        <span>{formatPrice(price)} each</span>
                       </div>
 
-                      <strong className="item-total">
+                      <strong className="ordered-product-total">
                         {formatPrice(price * quantity)}
                       </strong>
                     </div>
@@ -144,24 +246,35 @@ export default function OrderDetailsPage() {
             )}
           </article>
 
-          <article className="details-card">
-            <h2>Shipping Address</h2>
+          {/* Shipping Address */}
+          <article className="order-detail-card">
+            <div className="detail-card-heading">
+              <div>
+                <h2>Shipping Address</h2>
+                <p>Delivery information for this order</p>
+              </div>
+
+              <span className="detail-heading-icon">📍</span>
+            </div>
 
             {order.shippingAddress ? (
-              <div className="address-content">
+              <div className="shipping-address">
                 {typeof order.shippingAddress === "string" ? (
                   <p>{order.shippingAddress}</p>
                 ) : (
                   <>
                     {order.shippingAddress.fullName && (
-                      <p>{order.shippingAddress.fullName}</p>
+                      <strong>{order.shippingAddress.fullName}</strong>
                     )}
+
                     {order.shippingAddress.address && (
                       <p>{order.shippingAddress.address}</p>
                     )}
+
                     {order.shippingAddress.street && (
                       <p>{order.shippingAddress.street}</p>
                     )}
+
                     <p>
                       {[
                         order.shippingAddress.city,
@@ -171,6 +284,7 @@ export default function OrderDetailsPage() {
                         .filter(Boolean)
                         .join(", ")}
                     </p>
+
                     {order.shippingAddress.country && (
                       <p>{order.shippingAddress.country}</p>
                     )}
@@ -178,55 +292,78 @@ export default function OrderDetailsPage() {
                 )}
               </div>
             ) : (
-              <p className="muted">Shipping address unavailable.</p>
+              <p className="order-muted">Shipping address unavailable.</p>
             )}
+          </article>
+
+          {/* Payment Information */}
+          <article className="order-detail-card payment-card">
+            <div className="detail-card-heading">
+              <div>
+                <h2>Payment Information</h2>
+                <p>Payment details for your purchase</p>
+              </div>
+
+              <span className="detail-heading-icon">💳</span>
+            </div>
+
+            <div className="payment-detail-row">
+              <span>Payment Method</span>
+              <strong>
+                {order.payment_method ?? order.paymentMethod ?? "Not specified"}
+              </strong>
+            </div>
+
+            <div className="payment-detail-row">
+              <span>Payment Status</span>
+
+              <span
+                className={`payment-status status-${paymentStatus.replace(/\s+/g, "-")}`}
+              >
+                {paymentStatus}
+              </span>
+            </div>
           </article>
         </div>
 
-        <aside className="details-card summary-card">
-          <h2>Order Summary</h2>
-
-          <div className="summary-row">
-            <span>Subtotal</span>
-            <span>
-              {formatPrice(
-                order.subtotal ??
-                  items.reduce(
-                    (sum, item) =>
-                      sum +
-                      Number(item.unit_price ?? item.product?.price ?? 0) *
-                        Number(item.quantity ?? 1),
-                    0,
-                  ),
-              )}
-            </span>
+        {/* Order Summary */}
+        <aside className="order-detail-card order-total-card">
+          <div className="detail-card-heading">
+            <div>
+              <h2>Order Summary</h2>
+              <p>Payment breakdown</p>
+            </div>
           </div>
 
-          <div className="summary-row">
-            <span>Shipping</span>
-            <span>{formatPrice(order.shippingCost ?? 0)}</span>
+          <div className="order-total-items">
+            <div className="total-row">
+              <span>Subtotal</span>
+              <strong>{formatPrice(subtotal)}</strong>
+            </div>
+
+            <div className="total-row">
+              <span>Shipping</span>
+              <strong>{formatPrice(shipping)}</strong>
+            </div>
+
+            <div className="total-row">
+              <span>Tax</span>
+              <strong>{formatPrice(tax)}</strong>
+            </div>
           </div>
 
-          <div className="summary-row">
-            <span>Tax</span>
-            <span>{formatPrice(order.tax ?? 0)}</span>
+          <div className="grand-total">
+            <span>Total Amount</span>
+            <strong>{formatPrice(total)}</strong>
           </div>
 
-          <div className="summary-row summary-total">
-            <strong>Total</strong>
-            <strong>
-              {formatPrice(order.total ?? order.totalPrice ?? order.amount)}
-            </strong>
+          <div className="order-summary-note">
+            <span>✓</span>
+            Thank you for shopping with Shopivo!
           </div>
 
-          <div className="payment-info">
-            <h3>Payment</h3>
-            <p>{order.payment_method ?? "Not specified"}</p>
-            <p>Payment status: {order.paymentStatus ?? "Unknown"}</p>
-          </div>
-
-          <Link to="/store" className="continue-shopping">
-            Continue Shopping
+          <Link to="/store" className="order-continue-btn">
+            Continue Shopping <span>→</span>
           </Link>
         </aside>
       </div>

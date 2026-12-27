@@ -11,6 +11,7 @@ import { useAuth } from "../context/useAuth.js";
 import MainLayout from "../layouts/MainLayout.jsx";
 
 import HomePage from "../pages/HomePage.jsx";
+import CartPage from "../pages/CartPage.jsx";
 import StorePage from "../pages/StorePage.jsx";
 import ProductPage from "../pages/ProductPage.jsx";
 import LoginPage from "../pages/LoginPage.jsx";
@@ -49,6 +50,7 @@ export const  AppRoutes= () => {
 
           {/* Protected routes */}
           <Route element={<Protected />}>
+            <Route path="/cart" element={<CartPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/myorders" element={<OrdersPage />} />

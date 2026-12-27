@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import "./MainLayout.css";
+import { useCart } from "../context/CartContext.jsx";
 
 export default function MainLayout() {
+  const { cartCount } = useCart();
   const { user, isAuthenticated, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -61,6 +63,16 @@ export default function MainLayout() {
               }
             >
               Store
+            </NavLink>
+
+            <NavLink
+              to="/cart"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `layout-nav-link ${isActive ? "active" : ""}`
+              }
+            >
+              Cart ({cartCount})
             </NavLink>
 
             {isAuthenticated ? (
