@@ -136,7 +136,7 @@ export default function OrderDetailsPage() {
 
           <h1>Order Details</h1>
 
-          <p>Here's everything you need to know about your purchase.</p>
+          <p>Here is everything you need to know about your purchase.</p>
         </div>
 
         <span

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getProductById } from "../api/product.api.js";
-import { useCart } from "../context/CartContext.jsx";
+import { useCart } from "../context/useCart.jsx";
 import "./ProductPage.css";
 
 export default function ProductPage() {
@@ -275,7 +275,7 @@ export default function ProductPage() {
               <span>♡</span>
               <div>
                 <strong>Shop with Confidence</strong>
-                <small>We're here to help</small>
+                <small>We are here to help</small>
               </div>
             </div>
           </div>

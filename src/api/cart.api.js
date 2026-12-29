@@ -24,7 +24,7 @@ export const removeCartItem = async (productId) => {
 };
 
 // CLEAR ALL ITEM FROM CART
-export const clearAllCartItem = async (productId) => {
+export const clearAllCartItem = async () => {
     const response = await apiClient.delete(`/cart/items/all`);
     return response.data.data;
 };
