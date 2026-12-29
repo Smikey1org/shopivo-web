@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ProductCard from "../components/ProductCard.jsx";
 import { getProducts } from "../api/product.api.js";
-import { useCart } from "../context/CartContext.jsx";
+import { useCart } from "../context/useCart.js";
 import "./StorePage.css";
 
 export default function StorePage() {
@@ -162,7 +162,7 @@ export default function StorePage() {
           <div>
             <span className="shop-eyebrow">SHOPIVO COLLECTION</span>
             <h2>Shop all products</h2>
-            <p>Find exactly what you're looking for.</p>
+            <p>Find exactly what you are looking for.</p>
           </div>
 
           <Link to="/cart" className="shop-cart-link">

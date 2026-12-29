@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import "./MainLayout.css";
-import { useCart } from "../context/CartContext.jsx";
+import { useCart } from "../context/useCart.js";
 
 export default function MainLayout() {
   const { cartCount } = useCart();

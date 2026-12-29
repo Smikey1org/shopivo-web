@@ -139,7 +139,7 @@ export default function OrderPage() {
             <div className="empty-orders-icon">🛍️</div>
             <h2>No orders yet!</h2>
             <p>
-              Looks like you haven't made any purchases. Start exploring our
+              Looks like you havent made any purchases. Start exploring our
               store and find something wonderful.
             </p>
             <Link to="/store" className="continue-shopping-btn">

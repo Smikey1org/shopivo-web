@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getProductById } from "../api/product.api.js";
 import { createOrder } from "../api/order.api.js";
-import { useCart } from "../context/CartContext.jsx";
+import { useCart } from "../context/useCart.js";
 import "./CheckoutPage.css";
 
 export default function CheckoutPage() {

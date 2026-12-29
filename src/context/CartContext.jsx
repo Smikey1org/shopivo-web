@@ -1,16 +1,20 @@
 import {
   createContext,
-  useContext,
   useEffect,
   useState,
   useCallback,
 } from "react";
 
-import { getCart, addCartItem, removeCartItem, clearAllCartItem } from "../api/cart.api.js";
+import {
+  getCart,
+  addCartItem,
+  removeCartItem,
+  clearAllCartItem,
+} from "../api/cart.api.js";
 
 import { useAuth } from "./useAuth.js";
 
-const CartContext = createContext(null);
+export const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const { isAuthenticated } = useAuth();
@@ -32,7 +36,6 @@ export function CartProvider({ children }) {
 
     try {
       const data = await getCart();
-
       setCartItems(data?.items ?? []);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to load cart.");
@@ -42,8 +45,45 @@ export function CartProvider({ children }) {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    fetchCart();
-  }, [fetchCart]);
+    let ignore = false;
+
+    async function loadCart() {
+      if (!isAuthenticated) {
+        if (!ignore) {
+          setCartItems([]);
+          setLoading(false);
+          setError("");
+        }
+        return;
+      }
+
+      if (!ignore) {
+        setLoading(true);
+        setError("");
+      }
+
+      try {
+        const data = await getCart();
+        if (!ignore) {
+          setCartItems(data?.items ?? []);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.response?.data?.message || "Failed to load cart.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadCart();
+
+    return () => {
+      ignore = true;
+    };
+  }, [isAuthenticated]);
 
   // Add product
   const addToCart = async (product, quantity = 1) => {
@@ -81,15 +121,15 @@ export function CartProvider({ children }) {
   };
 
   // Clear cart
- const clearCart = async () => {
-   try {
-     await clearAllCartItem();
-     setCartItems([]);
-   } catch (error) {
-     await fetchCart();
-     throw error;
-   }
- };
+  const clearCart = async () => {
+    try {
+      await clearAllCartItem();
+      setCartItems([]);
+    } catch (error) {
+      await fetchCart();
+      throw error;
+    }
+  };
 
   // Cart count
   const cartCount = cartItems.reduce(
@@ -122,14 +162,4 @@ export function CartProvider({ children }) {
       {children}
     </CartContext.Provider>
   );
-}
-
-export function useCart() {
-  const context = useContext(CartContext);
-
-  if (!context) {
-    throw new Error("useCart must be used inside CartProvider");
-  }
-
-  return context;
 }

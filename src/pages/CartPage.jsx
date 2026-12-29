@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
+import {useCart} from "../context/useCart"
 import "./CartPage.css";
 
 export default function CartPage() {
@@ -27,7 +27,7 @@ export default function CartPage() {
           <h1>Your cart is empty</h1>
 
           <p>
-            Looks like you haven't added anything to your cart yet. Discover
+            Looks like you havent added anything to your cart yet. Discover
             something wonderful!
           </p>
 
