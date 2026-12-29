@@ -14,7 +14,7 @@ import {
 
 import { useAuth } from "./useAuth.js";
 
-const CartContext = createContext(null);
+export const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const { isAuthenticated } = useAuth();

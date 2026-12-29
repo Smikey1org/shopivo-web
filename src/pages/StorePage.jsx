@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ProductCard from "../components/ProductCard.jsx";
 import { getProducts } from "../api/product.api.js";
-import { useCart } from "../context/useCart.jsx";
+import { useCart } from "../context/useCart.js";
 import "./StorePage.css";
 
 export default function StorePage() {

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useCart } from "../context/useCart.jsx";
+import {useCart} from "../context/useCart"
 import "./CartPage.css";
 
 export default function CartPage() {
