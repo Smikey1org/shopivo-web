@@ -1,0 +1,21 @@
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: shopivo-web
+  description: React and Vite frontend for the Shopivo e-commerce platform, communicating with backend services through the Shopivo API gateway.
+
+  links:
+    - title: Website
+      url: http://shopivo.online
+  annotations:
+    github.com/project-slug: Smikey1org/shopivo-web
+    backstage.io/techdocs-ref: dir:.
+spec:
+  # Allowed: service, website, library
+  type: website
+
+  owner: shopivo-web-team
+
+  # Allowed: experimental, production, deprecated
+  lifecycle: experimental
